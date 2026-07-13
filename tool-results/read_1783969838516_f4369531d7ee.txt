@@ -1,0 +1,1010 @@
+     1→"use client";
+     2→
+     3→import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+     4→import {
+     5→  Brain,
+     6→  Calculator,
+     7→  FlaskConical,
+     8→  Users,
+     9→  Sparkles,
+    10→  Star,
+    11→  Download,
+    12→  ArrowRight,
+    13→  ChevronRight,
+    14→  PenLine,
+    15→  Phone,
+    16→  User,
+    17→  Hash,
+    18→} from "lucide-react";
+    19→import { Button } from "@/components/ui/button";
+    20→import { Input } from "@/components/ui/input";
+    21→import { Label } from "@/components/ui/label";
+    22→import {
+    23→  Select,
+    24→  SelectContent,
+    25→  SelectItem,
+    26→  SelectTrigger,
+    27→  SelectValue,
+    28→} from "@/components/ui/select";
+    29→import { useRef, useState, useEffect } from "react";
+    30→import { toast } from "sonner";
+    31→
+    32→/* ─── Animation Variants ─── */
+    33→const fadeUp = {
+    34→  hidden: { opacity: 0, y: 40 },
+    35→  visible: (i: number = 0) => ({
+    36→    opacity: 1,
+    37→    y: 0,
+    38→    transition: { delay: i * 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    39→  }),
+    40→};
+    41→
+    42→const scaleIn = {
+    43→  hidden: { opacity: 0, scale: 0.9 },
+    44→  visible: (i: number = 0) => ({
+    45→    opacity: 1,
+    46→    scale: 1,
+    47→    transition: { delay: i * 0.12, duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+    48→  }),
+    49→};
+    50→
+    51→const staggerContainer = {
+    52→  hidden: {},
+    53→  visible: {
+    54→    transition: { staggerChildren: 0.1, delayChildren: 0.15 },
+    55→  },
+    56→};
+    57→
+    58→/* ─── Floating Math Symbols ─── */
+    59→const floatingSymbols = [
+    60→  { symbol: "\u03C0", x: "10%", y: "20%", delay: 0, size: 28, className: "animate-float" },
+    61→  { symbol: "\u2211", x: "85%", y: "15%", delay: 1, size: 24, className: "animate-float-slow" },
+    62→  { symbol: "\u222B", x: "75%", y: "70%", delay: 2, size: 32, className: "animate-float-reverse" },
+    63→  { symbol: "\u0394", x: "15%", y: "75%", delay: 0.5, size: 22, className: "animate-float" },
+    64→  { symbol: "\u221E", x: "90%", y: "45%", delay: 1.5, size: 26, className: "animate-float-slow" },
+    65→  { symbol: "\u2207", x: "5%", y: "50%", delay: 2.5, size: 20, className: "animate-float-reverse" },
+    66→  { symbol: "\u03BB", x: "50%", y: "8%", delay: 0.8, size: 24, className: "animate-float" },
+    67→  { symbol: "\u03B8", x: "60%", y: "85%", delay: 1.8, size: 22, className: "animate-float-slow" },
+    68→];
+    69→
+    70→const goldStars = [
+    71→  { x: "20%", y: "30%", delay: 0, size: 8 },
+    72→  { x: "70%", y: "20%", delay: 0.5, size: 6 },
+    73→  { x: "80%", y: "60%", delay: 1, size: 10 },
+    74→  { x: "30%", y: "80%", delay: 1.5, size: 7 },
+    75→  { x: "55%", y: "45%", delay: 0.8, size: 5 },
+    76→  { x: "90%", y: "80%", delay: 2, size: 9 },
+    77→  { x: "10%", y: "60%", delay: 1.2, size: 6 },
+    78→];
+    79→
+    80→/* ─── Pillar Cards Data ─── */
+    81→const pillars = [
+    82→  {
+    83→    icon: Brain,
+    84→    title: "Conceptual Mastery",
+    85→    description:
+    86→      "We go far beyond rote memorization. Our pedagogy is rooted in deep analytical thinking — empowering students to truly understand, connect, and apply knowledge across disciplines.",
+    87→    gradient: "from-[#E8B8C8]/20 to-[#5B5282]/10",
+    88→    span: "md:col-span-2",
+    89→  },
+    90→  {
+    91→    icon: Calculator,
+    92→    title: "The Mathematics Core",
+    93→    description:
+    94→      "World-class math training designed to build formidable problem-solving instincts. From fundamentals to advanced competition-level rigor.",
+    95→    gradient: "from-[#D4AF37]/15 to-[#E8B8C8]/10",
+    96→    span: "md:col-span-1",
+    97→  },
+    98→  {
+    99→    icon: FlaskConical,
+   100→    title: "Foundations in Science",
+   101→    description:
+   102→      "Cultivating scientific curiosity and logical reasoning through hands-on conceptual learning, experiments, and real-world application.",
+   103→    gradient: "from-[#5B5282]/15 to-[#E8B8C8]/10",
+   104→    span: "md:col-span-1",
+   105→  },
+   106→  {
+   107→    icon: Users,
+   108→    title: "Elite Mentorship",
+   109→    description:
+   110→      "A calm, premium learning environment engineered exclusively for student focus and high achievement — with dedicated mentors who guide every step.",
+   111→    gradient: "from-[#E8B8C8]/15 to-[#D4AF37]/10",
+   112→    span: "md:col-span-2",
+   113→  },
+   114→];
+   115→
+   116→/* ─── Curriculum Data ─── */
+   117→const curriculums = [
+   118→  {
+   119→    grades: "Grades 1 to 10",
+   120→    label: "Core Foundations",
+   121→    icon: PenLine,
+   122→    features: [
+   123→      "Rigorous, structured training in Mathematics & Science",
+   124→      "Comprehensive school exam preparation",
+   125→      "Strong competitive base building for Olympiads & NTSE",
+   126→      "Regular assessments and progress tracking",
+   127→      "Interactive problem-solving workshops",
+   128→    ],
+   129→    accent: "lotus-lavender",
+   130→  },
+   131→];
+   132→
+   133→/* ═══════════════════════════════════════════
+   134→   NAVBAR
+   135→   ═══════════════════════════════════════════ */
+   136→function Navbar() {
+   137→  const [scrolled, setScrolled] = useState(false);
+   138→  const [mobileOpen, setMobileOpen] = useState(false);
+   139→
+   140→  useEffect(() => {
+   141→    const handleScroll = () => setScrolled(window.scrollY > 20);
+   142→    window.addEventListener("scroll", handleScroll, { passive: true });
+   143→    return () => window.removeEventListener("scroll", handleScroll);
+   144→  }, []);
+   145→
+   146→  const navLinks = [
+   147→    { label: "Home", href: "#hero" },
+   148→    { label: "Our Pillars", href: "#pillars" },
+   149→    { label: "Curriculum", href: "#curriculum" },
+   150→    { label: "Contact", href: "#contact" },
+   151→  ];
+   152→
+   153→  const scrollTo = (href: string) => {
+   154→    setMobileOpen(false);
+   155→    const el = document.querySelector(href);
+   156→    if (el) el.scrollIntoView({ behavior: "smooth" });
+   157→  };
+   158→
+   159→  return (
+   160→    <motion.nav
+   161→      initial={{ y: -100, opacity: 0 }}
+   162→      animate={{ y: 0, opacity: 1 }}
+   163→      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+   164→      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+   165→        scrolled
+   166→          ? "glass shadow-lg shadow-[#5B5282]/5"
+   167→          : "bg-transparent"
+   168→      }`}
+   169→    >
+   170→      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+   171→        <div className="flex items-center justify-between h-16 md:h-20">
+   172→          {/* Logo */}
+   173→          <button
+   174→            onClick={() => scrollTo("#hero")}
+   175→            className="flex items-center gap-3 group"
+   176→          >
+   177→            <div className="relative w-10 h-10 md:w-12 md:h-12 rounded-xl overflow-hidden ring-2 ring-[#D4AF37]/30 group-hover:ring-[#D4AF37]/60 transition-all duration-300 group-hover:scale-105">
+   178→              <img
+   179→                src="/assets/lotus-logo.png"
+   180→                alt="Lotus Academy Logo"
+   181→                className="w-full h-full object-cover"
+   182→              />
+   183→            </div>
+   184→            <div className="flex flex-col">
+   185→              <span className="text-lg md:text-xl font-bold tracking-tight text-foreground font-[family-name:var(--font-playfair)]">
+   186→                Lotus Academy
+   187→              </span>
+   188→              <span className="text-[10px] md:text-xs text-muted-foreground tracking-widest uppercase">
+   189→                Excellence in Education
+   190→              </span>
+   191→            </div>
+   192→          </button>
+   193→
+   194→          {/* Desktop Nav Links */}
+   195→          <div className="hidden md:flex items-center gap-1">
+   196→            {navLinks.map((link) => (
+   197→              <button
+   198→                key={link.href}
+   199→                onClick={() => scrollTo(link.href)}
+   200→                className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 rounded-lg hover:bg-[#E8B8C8]/10"
+   201→              >
+   202→                {link.label}
+   203→              </button>
+   204→            ))}
+   205→          </div>
+   206→
+   207→          {/* CTA + Mobile Toggle */}
+   208→          <div className="flex items-center gap-3">
+   209→            <Button
+   210→              onClick={() => scrollTo("#contact")}
+   211→              suppressHydrationWarning
+   212→              className="hidden sm:flex btn-fill bg-[#D4AF37] hover:bg-[#B8941F] text-white font-semibold shadow-md hover:shadow-lg hover:shadow-[#D4AF37]/20 transition-all duration-300 hover:scale-105"
+   213→            >
+   214→              <Download className="w-4 h-4 mr-2" />
+   215→              Download App
+   216→            </Button>
+   217→            <button
+   218→              onClick={() => setMobileOpen(!mobileOpen)}
+   219→              className="md:hidden p-2 rounded-lg hover:bg-[#E8B8C8]/10 transition-colors"
+   220→              aria-label="Toggle menu"
+   221→            >
+   222→              <div className="w-5 h-5 flex flex-col justify-center gap-1.5">
+   223→                <span
+   224→                  className={`block h-0.5 bg-foreground rounded transition-all duration-300 ${
+   225→                    mobileOpen ? "rotate-45 translate-y-1 bg-[#D4AF37]" : "bg-foreground"
+   226→                  }`}
+   227→                />
+   228→                <span
+   229→                  className={`block h-0.5 bg-foreground rounded transition-all duration-300 ${
+   230→                    mobileOpen ? "opacity-0" : "bg-foreground"
+   231→                  }`}
+   232→                />
+   233→                <span
+   234→                  className={`block h-0.5 bg-foreground rounded transition-all duration-300 ${
+   235→                    mobileOpen ? "-rotate-45 -translate-y-1 bg-[#D4AF37]" : "bg-foreground"
+   236→                  }`}
+   237→                />
+   238→              </div>
+   239→            </button>
+   240→          </div>
+   241→        </div>
+   242→      </div>
+   243→
+   244→      {/* Mobile Menu */}
+   245→      <AnimatePresence>
+   246→        {mobileOpen && (
+   247→          <motion.div
+   248→            initial={{ opacity: 0, height: 0 }}
+   249→            animate={{ opacity: 1, height: "auto" }}
+   250→            exit={{ opacity: 0, height: 0 }}
+   251→            className="md:hidden glass border-t border-[#E8B8C8]/10"
+   252→          >
+   253→            <div className="px-4 py-4 space-y-1">
+   254→              {navLinks.map((link) => (
+   255→                <button
+   256→                  key={link.href}
+   257→                  onClick={() => scrollTo(link.href)}
+   258→                  className="block w-full text-left px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-[#E8B8C8]/10 rounded-lg transition-colors"
+   259→                >
+   260→                  {link.label}
+   261→                </button>
+   262→              ))}
+   263→              <Button
+   264→                onClick={() => scrollTo("#contact")}
+   265→                className="w-full mt-2 btn-fill bg-[#D4AF37] hover:bg-[#B8941F] text-white font-semibold"
+   266→              >
+   267→                <Download className="w-4 h-4 mr-2" />
+   268→                Download App
+   269→              </Button>
+   270→            </div>
+   271→          </motion.div>
+   272→        )}
+   273→      </AnimatePresence>
+   274→    </motion.nav>
+   275→  );
+   276→}
+   277→
+   278→/* ═══════════════════════════════════════════
+   279→   HERO SECTION
+   280→   ═══════════════════════════════════════════ */
+   281→function HeroSection() {
+   282→  const ref = useRef(null);
+   283→  const { scrollYProgress } = useScroll({
+   284→    target: ref,
+   285→    offset: ["start start", "end start"],
+   286→  });
+   287→  const y = useTransform(scrollYProgress, [0, 1], [0, 150]);
+   288→  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+   289→
+   290→  return (
+   291→    <section
+   292→      id="hero"
+   293→      ref={ref}
+   294→      className="relative min-h-screen flex items-center overflow-hidden pt-20"
+   295→    >
+   296→      {/* Background decorative elements */}
+   297→      <div className="absolute inset-0 pointer-events-none">
+   298→        {/* Gradient orbs */}
+   299→        <div className="absolute top-20 -left-32 w-96 h-96 bg-[#E8B8C8]/20 rounded-full blur-3xl" />
+   300→        <div className="absolute bottom-20 -right-32 w-96 h-96 bg-[#5B5282]/15 rounded-full blur-3xl" />
+   301→        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#D4AF37]/5 rounded-full blur-3xl" />
+   302→
+   303→        {/* Floating math symbols */}
+   304→        {floatingSymbols.map((item, i) => (
+   305→          <span
+   306→            key={i}
+   307→            className={`absolute text-[#5B5282]/20 font-mono select-none ${item.className}`}
+   308→            style={{
+   309→              left: item.x,
+   310→              top: item.y,
+   311→              fontSize: item.size,
+   312→              animationDelay: `${item.delay}s`,
+   313→            }}
+   314→          >
+   315→            {item.symbol}
+   316→          </span>
+   317→        ))}
+   318→
+   319→        {/* Gold stars */}
+   320→        {goldStars.map((star, i) => (
+   321→          <Star
+   322→            key={`star-${i}`}
+   323→            className="absolute text-lotus-gold/20 animate-sparkle fill-[#D4AF37]/20"
+   324→            style={{
+   325→              left: star.x,
+   326→              top: star.y,
+   327→              width: star.size,
+   328→              height: star.size,
+   329→              animationDelay: `${star.delay}s`,
+   330→            }}
+   331→          />
+   332→        ))}
+   333→
+   334→        {/* Geometric shapes */}
+   335→        <div className="absolute top-32 right-20 w-24 h-24 border border-lotus-gold/15 rounded-2xl rotate-12 animate-spin-slow" />
+   336→        <div className="absolute bottom-40 left-16 w-16 h-16 border border-[#E8B8C8]/15 rounded-full animate-float-slow" />
+   337→        <div className="absolute top-1/3 right-1/4 w-3 h-3 bg-[#D4AF37]/25 rounded-full animate-sparkle" />
+   338→      </div>
+   339→
+   340→      <motion.div style={{ y, opacity }} className="relative w-full">
+   341→        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+   342→          <div className="max-w-3xl mx-auto">
+   343→            {/* Left: Text Content */}
+   344→            <div>
+   345→              <motion.div
+   346→                initial="hidden"
+   347→                animate="visible"
+   348→                variants={staggerContainer}
+   349→                className="space-y-6 md:space-y-8"
+   350→              >
+   351→                <motion.div variants={fadeUp} custom={0}>
+   352→                  <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/20 text-[#B8941F] text-xs font-semibold tracking-wider uppercase">
+   353→                    <Sparkles className="w-3.5 h-3.5" />
+   354→                    Grades 1 – 10
+   355→                  </span>
+   356→                </motion.div>
+   357→
+   358→                <motion.h1
+   359→                  variants={fadeUp}
+   360→                  custom={1}
+   361→                  className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1] font-[family-name:var(--font-playfair)]"
+   362→                >
+   363→                  <span className="text-gradient-lotus">Where Academic</span>
+   364→                  <br />
+   365→                  <span className="text-gradient-gold">Excellence</span>
+   366→                  <br />
+   367→                  <span className="text-foreground">Blooms.</span>
+   368→                </motion.h1>
+   369→
+   370→                <motion.p
+   371→                  variants={fadeUp}
+   372→                  custom={2}
+   373→                  className="text-base sm:text-lg text-muted-foreground max-w-lg leading-relaxed"
+   374→                >
+   375→                  Empowering young minds with a world-class foundation in{" "}
+   376→                  <span className="font-semibold text-foreground">
+   377→                    Mathematics
+   378→                  </span>{" "}
+   379→                  and{" "}
+   380→                  <span className="font-semibold text-foreground">Science</span>.
+   381→                  Designed for grades 1–12, with a focus on deep conceptual mastery.
+   382→                </motion.p>
+   383→
+   384→                <motion.div
+   385→                  variants={fadeUp}
+   386→                  custom={3}
+   387→                  className="flex flex-wrap gap-4 pt-2"
+   388→                >
+   389→                  <Button
+   390→                    onClick={() =>
+   391→                      document
+   392→                        .querySelector("#curriculum")
+   393→                        ?.scrollIntoView({ behavior: "smooth" })
+   394→                    }
+   395→                    size="lg"
+   396→                    suppressHydrationWarning
+   397→                    className="btn-fill bg-[#D4AF37] hover:bg-[#B8941F] text-white font-semibold shadow-lg hover:shadow-xl hover:shadow-[#D4AF37]/20 transition-all duration-300 hover:scale-105 group"
+   398→                  >
+   399→                    Explore Programs
+   400→                    <Sparkles className="w-4 h-4 ml-2 group-hover:rotate-12 transition-transform" />
+   401→                  </Button>
+   402→                  <Button
+   403→                    onClick={() =>
+   404→                      document
+   405→                        .querySelector("#pillars")
+   406→                        ?.scrollIntoView({ behavior: "smooth" })
+   407→                    }
+   408→                    size="lg"
+   409→                    variant="outline"
+   410→                    suppressHydrationWarning
+   411→                    className="border-[#5B5282]/20 hover:border-[#5B5282]/40 hover:bg-[#E8B8C8]/5 text-foreground font-semibold transition-all duration-300 group"
+   412→                  >
+   413→                    Our Approach
+   414→                  </Button>
+   415→                </motion.div>
+   416→
+   417→                {/* Trust indicators */}
+   418→                <motion.div
+   419→                  variants={fadeUp}
+   420→                  custom={4}
+   421→                  className="flex flex-wrap items-center gap-6 pt-4"
+   422→                >
+   423→                  <div className="flex items-center gap-2">
+   424→                    <div className="flex -space-x-2">
+   425→                      {[1, 2, 3, 4].map((n) => (
+   426→                        <div
+   427→                          key={n}
+   428→                          className="w-8 h-8 rounded-full bg-gradient-to-br from-[#E8B8C8] to-[#5B5282] border-2 border-background flex items-center justify-center"
+   429→                        >
+   430→                          <User className="w-3.5 h-3.5 text-white" />
+   431→                        </div>
+   432→                      ))}
+   433→                    </div>
+   434→                    <span className="text-sm text-muted-foreground">
+   435→                      <span className="font-semibold text-foreground">100+</span>{" "}
+   436→                      Students
+   437→                    </span>
+   438→                  </div>
+   439→                  <div className="h-6 w-px bg-border" />
+   440→                  <div className="flex items-center gap-1.5">
+   441→                    <div className="flex gap-0.5">
+   442→                      {[1, 2, 3, 4, 5].map((n) => (
+   443→                        <Star
+   444→                          key={n}
+   445→                          className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]"
+   446→                        />
+   447→                      ))}
+   448→                    </div>
+   449→                    <span className="text-sm text-muted-foreground">
+   450→                      <span className="font-semibold text-foreground">4.9</span>{" "}
+   451→                      Rating
+   452→                    </span>
+   453→                  </div>
+   454→                </motion.div>
+   455→              </motion.div>
+   456→            </div>
+   457→
+   458→          </div>
+   459→        </div>
+   460→      </motion.div>
+   461→    </section>
+   462→  );
+   463→}
+   464→
+   465→/* ═══════════════════════════════════════════
+   466→   PILLARS SECTION
+   467→   ═══════════════════════════════════════════ */
+   468→function PillarsSection() {
+   469→  return (
+   470→    <section id="pillars" className="relative py-24 md:py-32">
+   471→      {/* Background */}
+   472→      <div className="absolute inset-0 bg-gradient-to-b from-background via-lotus-cream/50 to-background" />
+   473→      <div className="absolute top-0 left-0 right-0 section-divider" />
+   474→
+   475→      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+   476→        {/* Section Header */}
+   477→        <motion.div
+   478→          initial="hidden"
+   479→          whileInView="visible"
+   480→          viewport={{ once: true, margin: "-100px" }}
+   481→          variants={staggerContainer}
+   482→          className="text-center mb-16 md:mb-20"
+   483→        >
+   484→          <motion.span
+   485→            variants={fadeUp}
+   486→            custom={0}
+   487→            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-lotus-pink/10 border border-[#E8B8C8]/20 text-lotus-lavender text-xs font-semibold tracking-wider uppercase mb-6"
+   488→          >
+   489→            <Star className="w-3.5 h-3.5" />
+   490→            What Sets Us Apart
+   491→          </motion.span>
+   492→          <motion.h2
+   493→            variants={fadeUp}
+   494→            custom={1}
+   495→            className="text-3xl sm:text-4xl md:text-5xl font-bold font-[family-name:var(--font-playfair)] mb-4"
+   496→          >
+   497→            The Pillars of Our{" "}
+   498→            <span className="text-gradient-gold">Academy</span>
+   499→          </motion.h2>
+   500→          <motion.p
+   501→            variants={fadeUp}
+   502→            custom={2}
+   503→            className="text-muted-foreground max-w-2xl mx-auto text-base md:text-lg"
+   504→          >
+   505→            Four foundational principles that define the Lotus Academy experience
+   506→            and drive unparalleled student outcomes.
+   507→          </motion.p>
+   508→        </motion.div>
+   509→
+   510→        {/* Bento Grid */}
+   511→        <motion.div
+   512→          initial="hidden"
+   513→          whileInView="visible"
+   514→          viewport={{ once: true, margin: "-50px" }}
+   515→          variants={staggerContainer}
+   516→          className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6"
+   517→        >
+   518→          {pillars.map((pillar, i) => {
+   519→            const Icon = pillar.icon;
+   520→            return (
+   521→              <motion.div
+   522→                key={pillar.title}
+   523→                variants={scaleIn}
+   524→                custom={i}
+   525→                className={`${pillar.span} group`}
+   526→              >
+   527→                <div className="relative h-full glass rounded-2xl p-6 md:p-8 pink-glow-hover transition-all duration-500 hover:-translate-y-1 border border-transparent hover:border-[#D4AF37]/20 overflow-hidden">
+   528→                  {/* Background gradient on hover */}
+   529→                  <div
+   530→                    className={`absolute inset-0 bg-gradient-to-br ${pillar.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl`}
+   531→                  />
+   532→
+   533→                  <div className="relative z-10">
+   534→                    {/* Icon */}
+   535→                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#D4AF37]/20 to-[#E8B8C8]/10 flex items-center justify-center mb-5 group-hover:from-lotus-gold/30 group-hover:to-lotus-pink/20 transition-all duration-300 group-hover:scale-110">
+   536→                      <Icon className="w-7 h-7 text-[#B8941F]" />
+   537→                    </div>
+   538→
+   539→                    {/* Title */}
+   540→                    <h3 className="text-xl md:text-2xl font-bold font-[family-name:var(--font-playfair)] mb-3 text-foreground group-hover:text-gradient-lotus transition-all duration-300">
+   541→                      {pillar.title}
+   542→                    </h3>
+   543→
+   544→                    {/* Description */}
+   545→                    <p className="text-muted-foreground leading-relaxed text-sm md:text-base">
+   546→                      {pillar.description}
+   547→                    </p>
+   548→
+   549→                    {/* Decorative corner accent */}
+   550→                    <div className="absolute top-4 right-4 w-16 h-16 border border-[#D4AF37]/10 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+   551→                  </div>
+   552→                </div>
+   553→              </motion.div>
+   554→            );
+   555→          })}
+   556→        </motion.div>
+   557→      </div>
+   558→    </section>
+   559→  );
+   560→}
+   561→
+   562→/* ═══════════════════════════════════════════
+   563→   CURRICULUM SECTION
+   564→   ═══════════════════════════════════════════ */
+   565→function CurriculumSection() {
+   566→  const curriculum = curriculums[0];
+   567→
+   568→  return (
+   569→    <section id="curriculum" className="relative py-24 md:py-32">
+   570→      <div className="absolute bottom-0 left-0 right-0 section-divider" />
+   571→
+   572→      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+   573→        {/* Section Header */}
+   574→        <motion.div
+   575→          initial="hidden"
+   576→          whileInView="visible"
+   577→          viewport={{ once: true, margin: "-100px" }}
+   578→          variants={staggerContainer}
+   579→          className="text-center mb-16"
+   580→        >
+   581→          <motion.span
+   582→            variants={fadeUp}
+   583→            custom={0}
+   584→            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#5B5282]/10 border border-[#5B5282]/20 text-[#5B5282] text-xs font-semibold tracking-wider uppercase mb-6"
+   585→          >
+   586→            <PenLine className="w-3.5 h-3.5" />
+   587→            Tailored Learning
+   588→          </motion.span>
+   589→          <motion.h2
+   590→            variants={fadeUp}
+   591→            custom={1}
+   592→            className="text-3xl sm:text-4xl md:text-5xl font-bold font-[family-name:var(--font-playfair)] mb-4"
+   593→          >
+   594→            Our <span className="text-gradient-gold">Curriculum</span>
+   595→          </motion.h2>
+   596→          <motion.p
+   597→            variants={fadeUp}
+   598→            custom={2}
+   599→            className="text-muted-foreground max-w-2xl mx-auto text-base md:text-lg"
+   600→          >
+   601→            Meticulously designed programs for Grades 1–10 — building a
+   602→            world-class foundation in Mathematics and Science.
+   603→          </motion.p>
+   604→        </motion.div>
+   605→
+   606→        {/* Curriculum Card */}
+   607→        <motion.div
+   608→          initial={{ opacity: 0, y: 20 }}
+   609→          whileInView={{ opacity: 1, y: 0 }}
+   610→          viewport={{ once: true }}
+   611→          transition={{ delay: 0.3, duration: 0.5 }}
+   612→          className="max-w-4xl mx-auto"
+   613→        >
+   614→          <div className="relative glass rounded-3xl p-8 md:p-12 overflow-hidden">
+   615→            {/* Decorative gradient */}
+   616→            <div className="absolute top-0 right-0 w-72 h-72 rounded-full blur-3xl opacity-20 bg-lotus-lavender" />
+   617→
+   618→            <div className="relative z-10">
+   619→              <div className="flex items-start gap-5 mb-8">
+   620→                <div className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 bg-gradient-to-br from-[#5B5282] to-[#7B72A2] shadow-lg">
+   621→                  <curriculum.icon className="w-8 h-8 text-white" />
+   622→                </div>
+   623→                <div>
+   624→                  <h3 className="text-2xl md:text-3xl font-bold font-[family-name:var(--font-playfair)] text-foreground mb-1">
+   625→                    {curriculum.label}
+   626→                  </h3>
+   627→                  <p className="text-muted-foreground">
+   628→                    {curriculum.grades}
+   629→                  </p>
+   630→                </div>
+   631→              </div>
+   632→
+   633→              <ul className="space-y-4">
+   634→                {curriculum.features.map((feature, j) => (
+   635→                  <motion.li
+   636→                    key={j}
+   637→                    initial={{ opacity: 0, x: -20 }}
+   638→                    whileInView={{ opacity: 1, x: 0 }}
+   639→                    viewport={{ once: true }}
+   640→                    transition={{ delay: 0.4 + j * 0.1, duration: 0.4 }}
+   641→                    className="flex items-start gap-3"
+   642→                  >
+   643→                    <div className="mt-1 w-6 h-6 rounded-full flex items-center justify-center shrink-0 bg-[#5B5282]/10 text-lotus-lavender">
+   644→                      <ChevronRight className="w-3.5 h-3.5" />
+   645→                    </div>
+   646→                    <span className="text-foreground/80 text-sm md:text-base leading-relaxed">
+   647→                      {feature}
+   648→                    </span>
+   649→                  </motion.li>
+   650→                ))}
+   651→              </ul>
+   652→
+   653→              <div className="mt-8 pt-6 border-t border-border">
+   654→                <Button
+   655→                  onClick={() =>
+   656→                    document
+   657→                      .querySelector("#contact")
+   658→                      ?.scrollIntoView({ behavior: "smooth" })
+   659→                  }
+   660→                  suppressHydrationWarning
+   661→                  className="btn-fill bg-lotus-lavender hover:bg-[#3D3660] text-white font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 group"
+   662→                >
+   663→                  Enroll Now
+   664→                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+   665→                </Button>
+   666→              </div>
+   667→            </div>
+   668→          </div>
+   669→        </motion.div>
+   670→      </div>
+   671→    </section>
+   672→  );
+   673→}
+   674→
+   675→/* ═══════════════════════════════════════════
+   676→   FOOTER / CONTACT SECTION
+   677→   ═══════════════════════════════════════════ */
+   678→function FooterSection() {
+   679→  const [formState, setFormState] = useState({
+   680→    name: "",
+   681→    grade: "",
+   682→    phone: "",
+   683→  });
+   684→  const [submitting, setSubmitting] = useState(false);
+   685→
+   686→  const handleSubmit = async (e: React.FormEvent) => {
+   687→    e.preventDefault();
+   688→    if (!formState.name || !formState.grade || !formState.phone) {
+   689→      toast.error("Please fill in all fields");
+   690→      return;
+   691→    }
+   692→    setSubmitting(true);
+   693→    // Simulate submission
+   694→    await new Promise((r) => setTimeout(r, 1200));
+   695→    toast.success("Thank you! We'll be in touch soon.");
+   696→    setFormState({ name: "", grade: "", phone: "" });
+   697→    setSubmitting(false);
+   698→  };
+   699→
+   700→  return (
+   701→    <footer id="contact" className="relative pt-24 md:pt-32 pb-8">
+   702→      {/* Top gradient divider */}
+   703→      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37]/30 to-transparent" />
+   704→
+   705→      {/* Background */}
+   706→      <div className="absolute inset-0 bg-gradient-to-b from-[#3D3660] via-[#5B5282] to-[#3D3660]" />
+   707→      <div className="absolute inset-0 opacity-10">
+   708→        <div className="absolute top-20 left-1/4 w-64 h-64 bg-[#E8B8C8] rounded-full blur-3xl" />
+   709→        <div className="absolute bottom-20 right-1/4 w-64 h-64 bg-[#D4AF37] rounded-full blur-3xl" />
+   710→      </div>
+   711→
+   712→      <div className="relative z-10">
+   713→        {/* Main Footer Content */}
+   714→        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+   715→          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 mb-16 md:mb-20">
+   716→            {/* Left: App Showcase */}
+   717→            <motion.div
+   718→              initial="hidden"
+   719→              whileInView="visible"
+   720→              viewport={{ once: true, margin: "-50px" }}
+   721→              variants={staggerContainer}
+   722→            >
+   723→              <motion.span
+   724→                variants={fadeUp}
+   725→                custom={0}
+   726→                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/10 text-[#E4C967] text-xs font-semibold tracking-wider uppercase mb-6"
+   727→              >
+   728→                <SmartphoneIcon className="w-3.5 h-3.5" />
+   729→                Mobile Experience
+   730→              </motion.span>
+   731→              <motion.h2
+   732→                variants={fadeUp}
+   733→                custom={1}
+   734→                className="text-3xl sm:text-4xl md:text-5xl font-bold font-[family-name:var(--font-playfair)] text-white mb-4"
+   735→              >
+   736→                Take Lotus Academy{" "}
+   737→                <span className="text-gradient-gold">Anywhere.</span>
+   738→              </motion.h2>
+   739→              <motion.p
+   740→                variants={fadeUp}
+   741→                custom={2}
+   742→                className="text-[#F2D4DE]/80 max-w-md mb-8 text-base md:text-lg leading-relaxed"
+   743→              >
+   744→                Access world-class Mathematics and Science learning on the go.
+   745→                Track progress, attend live sessions, and practice with AI-powered
+   746→                tools — all from your phone.
+   747→              </motion.p>
+   748→
+   749→              {/* App Mockup */}
+   750→              <motion.div variants={fadeUp} custom={3} className="relative mb-8">
+   751→                <div className="relative w-56 md:w-64 mx-auto lg:mx-0 rounded-3xl overflow-hidden shadow-2xl shadow-black/30 ring-1 ring-white/10">
+   752→                  <img
+   753→                    src="/assets/app-mockup.png"
+   754→                    alt="Lotus Academy App"
+   755→                    className="w-full h-auto object-cover"
+   756→                  />
+   757→                  <div className="absolute inset-0 bg-gradient-to-t from-[#3D3660]/40 via-transparent to-transparent" />
+   758→                </div>
+   759→                {/* Decorative dots around mockup */}
+   760→                <div className="absolute -top-4 -right-4 w-3 h-3 bg-[#D4AF37] rounded-full animate-sparkle" />
+   761→                <div className="absolute top-1/2 -left-6 w-2 h-2 bg-[#E8B8C8] rounded-full animate-sparkle" style={{ animationDelay: "0.5s" }} />
+   762→                <div className="absolute -bottom-3 right-1/4 w-2.5 h-2.5 bg-[#D4AF37] rounded-full animate-sparkle" style={{ animationDelay: "1s" }} />
+   763→              </motion.div>
+   764→
+   765→              {/* Download Badges */}
+   766→              <motion.div variants={fadeUp} custom={4} className="flex flex-wrap gap-4">
+   767→                <button suppressHydrationWarning className="flex items-center gap-3 px-6 py-3 bg-white rounded-xl hover:bg-white/90 hover:scale-105 transition-all duration-300 shadow-lg shadow-black/10">
+   768→                  <svg className="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
+   769→                    <path d="M17.9 2.318A5 5 0 0 0 14.56.5H9.44A5 5 0 0 0 6.1 2.318L2.318 6.1A5 5 0 0 0 .5 9.44v5.12a5 5 0 0 0 1.818 3.34L6.1 21.682A5 5 0 0 0 9.44 23.5h5.12a5 5 0 0 0 3.34-1.818l3.782-3.782A5 5 0 0 0 23.5 14.56V9.44a5 5 0 0 0-1.818-3.34L17.9 2.318ZM8 13V7l5 3-5 3Z" />
+   770→                  </svg>
+   771→                  <div className="text-left">
+   772→                    <p className="text-[10px] text-gray-500 leading-none">
+   773→                      GET IT ON
+   774→                    </p>
+   775→                    <p className="text-sm font-bold text-gray-900 leading-tight">
+   776→                      Google Play
+   777→                    </p>
+   778→                  </div>
+   779→                </button>
+   780→                <button suppressHydrationWarning className="flex items-center gap-3 px-6 py-3 bg-white rounded-xl hover:bg-white/90 hover:scale-105 transition-all duration-300 shadow-lg shadow-black/10">
+   781→                  <svg className="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
+   782→                    <path d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 21.99 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.1 21.99C7.79 22.03 6.8 20.68 5.96 19.47C4.25 16.56 2.93 11.3 4.7 7.72C5.57 5.94 7.36 4.86 9.28 4.84C10.56 4.82 11.78 5.72 12.55 5.72C13.33 5.72 14.8 4.62 16.36 4.8C17.02 4.83 18.82 5.07 20 6.72C19.89 6.8 17.65 8.12 17.68 10.88C17.72 14.22 20.55 15.27 20.58 15.28C20.55 15.35 20.13 16.78 19.12 18.24L18.71 19.5ZM13 3.5C13.73 2.67 14.94 2.04 15.94 2C16.07 3.17 15.6 4.35 14.9 5.19C14.21 6.04 13.07 6.7 11.95 6.61C11.8 5.46 12.36 4.26 13 3.5Z" />
+   783→                  </svg>
+   784→                  <div className="text-left">
+   785→                    <p className="text-[10px] text-gray-500 leading-none">
+   786→                      Download on the
+   787→                    </p>
+   788→                    <p className="text-sm font-bold text-gray-900 leading-tight">
+   789→                      App Store
+   790→                    </p>
+   791→                  </div>
+   792→                </button>
+   793→              </motion.div>
+   794→            </motion.div>
+   795→
+   796→            {/* Right: Contact Form */}
+   797→            <motion.div
+   798→              initial="hidden"
+   799→              whileInView="visible"
+   800→              viewport={{ once: true, margin: "-50px" }}
+   801→              variants={staggerContainer}
+   802→              className="flex flex-col justify-center"
+   803→            >
+   804→              <motion.h3
+   805→                variants={fadeUp}
+   806→                custom={0}
+   807→                className="text-2xl md:text-3xl font-bold font-[family-name:var(--font-playfair)] text-white mb-2"
+   808→              >
+   809→                Get Started Today
+   810→              </motion.h3>
+   811→              <motion.p
+   812→                variants={fadeUp}
+   813→                custom={1}
+   814→                className="text-[#F2D4DE]/70 mb-8"
+   815→              >
+   816→                Fill in your details and our team will reach out with a
+   817→                personalized learning plan.
+   818→              </motion.p>
+   819→
+   820→              <motion.form
+   821→                variants={fadeUp}
+   822→                custom={2}
+   823→                onSubmit={handleSubmit}
+   824→                className="space-y-5"
+   825→                suppressHydrationWarning
+   826→              >
+   827→                {/* Name */}
+   828→                <div className="space-y-2">
+   829→                  <Label
+   830→                    htmlFor="name"
+   831→                    className="text-[#F2D4DE]/80 text-sm font-medium"
+   832→                  >
+   833→                    Student&apos;s Name
+   834→                  </Label>
+   835→                  <div className="relative">
+   836→                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#D4AF37]/50" />
+   837→                    <Input
+   838→                      id="name"
+   839→                      suppressHydrationWarning
+   840→                      placeholder="Enter full name"
+   841→                      value={formState.name}
+   842→                      onChange={(e) =>
+   843→                        setFormState({ ...formState, name: e.target.value })
+   844→                      }
+   845→                      className="pl-11 bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-[#D4AF37] focus:ring-[#D4AF37]/20 input-gold rounded-xl h-12 transition-all duration-300"
+   846→                    />
+   847→                  </div>
+   848→                </div>
+   849→
+   850→                {/* Grade */}
+   851→                <div className="space-y-2">
+   852→                  <Label
+   853→                    htmlFor="grade"
+   854→                    className="text-[#F2D4DE]/80 text-sm font-medium"
+   855→                  >
+   856→                    Grade
+   857→                  </Label>
+   858→                  <div className="relative">
+   859→                    <Hash className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#D4AF37]/50" />
+   860→                    <Select
+   861→                      value={formState.grade}
+   862→                      onValueChange={(v) =>
+   863→                        setFormState({ ...formState, grade: v })
+   864→                      }
+   865→                    >
+   866→                      <SelectTrigger suppressHydrationWarning className="pl-11 bg-white/5 border-white/10 text-white data-[placeholder]:text-white/30 focus:border-[#D4AF37] focus:ring-[#D4AF37]/20 input-gold rounded-xl h-12 transition-all duration-300">
+   867→                        <SelectValue placeholder="Select grade" />
+   868→                      </SelectTrigger>
+   869→                      <SelectContent className="bg-[#3D3660] border-white/10 text-white">
+   870→                        {Array.from({ length: 12 }, (_, i) => (
+   871→                          <SelectItem
+   872→                            key={i + 1}
+   873→                            value={`grade-${i + 1}`}
+   874→                            className="text-white focus:bg-white/10 focus:text-white"
+   875→                          >
+   876→                            Grade {i + 1}
+   877→                          </SelectItem>
+   878→                        ))}
+   879→                      </SelectContent>
+   880→                    </Select>
+   881→                  </div>
+   882→                </div>
+   883→
+   884→                {/* Phone */}
+   885→                <div className="space-y-2">
+   886→                  <Label
+   887→                    htmlFor="phone"
+   888→                    className="text-[#F2D4DE]/80 text-sm font-medium"
+   889→                  >
+   890→                    Contact Number
+   891→                  </Label>
+   892→                  <div className="relative">
+   893→                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#D4AF37]/50" />
+   894→                    <Input
+   895→                      id="phone"
+   896→                      type="tel"
+   897→                      suppressHydrationWarning
+   898→                      placeholder="Enter phone number"
+   899→                      value={formState.phone}
+   900→                      onChange={(e) =>
+   901→                        setFormState({ ...formState, phone: e.target.value })
+   902→                      }
+   903→                      className="pl-11 bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-[#D4AF37] focus:ring-[#D4AF37]/20 input-gold rounded-xl h-12 transition-all duration-300"
+   904→                    />
+   905→                  </div>
+   906→                </div>
+   907→
+   908→                {/* Submit */}
+   909→                <Button
+   910→                  type="submit"
+   911→                  disabled={submitting}
+   912→                  suppressHydrationWarning
+   913→                  className="w-full h-13 bg-[#D4AF37] hover:bg-[#B8941F] text-white font-bold text-base rounded-xl shadow-lg hover:shadow-xl hover:shadow-[#D4AF37]/20 transition-all duration-300 hover:scale-[1.02] disabled:opacity-60 disabled:cursor-not-allowed btn-fill"
+   914→                >
+   915→                  {submitting ? (
+   916→                    <span className="flex items-center gap-2">
+   917→                      <motion.div
+   918→                        animate={{ rotate: 360 }}
+   919→                        transition={{
+   920→                          duration: 1,
+   921→                          repeat: Infinity,
+   922→                          ease: "linear",
+   923→                        }}
+   924→                        className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full"
+   925→                      />
+   926→                      Submitting...
+   927→                    </span>
+   928→                  ) : (
+   929→                    <span className="flex items-center gap-2">
+   930→                      Request Callback
+   931→                      <ArrowRight className="w-4 h-4" />
+   932→                    </span>
+   933→                  )}
+   934→                </Button>
+   935→              </motion.form>
+   936→            </motion.div>
+   937→          </div>
+   938→
+   939→          {/* Bottom Bar */}
+   940→          <div className="border-t border-white/10 pt-8">
+   941→            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+   942→              <div className="flex items-center gap-3">
+   943→                <div className="w-8 h-8 rounded-lg overflow-hidden ring-1 ring-[#D4AF37]/30">
+   944→                  <img
+   945→                    src="/assets/lotus-logo.png"
+   946→                    alt="Lotus Academy"
+   947→                    className="w-full h-full object-cover"
+   948→                  />
+   949→                </div>
+   950→                <span className="text-sm text-[#F2D4DE]/60">
+   951→                  &copy; {new Date().getFullYear()} Lotus Academy. All rights
+   952→                  reserved.
+   953→                </span>
+   954→              </div>
+   955→              <div className="flex items-center gap-6 text-xs text-[#F2D4DE]/50">
+   956→                <a href="tel:7893807007" className="hover:text-[#D4AF37] transition-colors flex items-center gap-1.5">
+   957→                  <Phone className="w-3 h-3" />
+   958→                  7893807007
+   959→                </a>
+   960→                <span className="hover:text-[#D4AF37] cursor-pointer transition-colors">
+   961→                  Privacy Policy
+   962→                </span>
+   963→                <span className="hover:text-[#D4AF37] cursor-pointer transition-colors">
+   964→                  Terms of Service
+   965→                </span>
+   966→              </div>
+   967→            </div>
+   968→          </div>
+   969→        </div>
+   970→      </div>
+   971→    </footer>
+   972→  );
+   973→}
+   974→
+   975→/* ═══════════════════════════════════════════
+   976→   MAIN PAGE
+   977→   ═══════════════════════════════════════════ */
+   978→function SmartphoneIcon(props: React.SVGProps<SVGSVGElement>) {
+   979→  return (
+   980→    <svg
+   981→      xmlns="http://www.w3.org/2000/svg"
+   982→      width="24"
+   983→      height="24"
+   984→      viewBox="0 0 24 24"
+   985→      fill="none"
+   986→      stroke="currentColor"
+   987→      strokeWidth="2"
+   988→      strokeLinecap="round"
+   989→      strokeLinejoin="round"
+   990→      {...props}
+   991→    >
+   992→      <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+   993→      <path d="M12 18h.01" />
+   994→    </svg>
+   995→  );
+   996→}
+   997→
+   998→export default function Home() {
+   999→  return (
+  1000→    <div className="min-h-screen flex flex-col bg-background">
+  1001→      <Navbar />
+  1002→      <main className="flex-1">
+  1003→        <HeroSection />
+  1004→        <PillarsSection />
+  1005→        <CurriculumSection />
+  1006→      </main>
+  1007→      <FooterSection />
+  1008→    </div>
+  1009→  );
+  1010→}
